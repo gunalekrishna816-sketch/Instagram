@@ -9,6 +9,12 @@ app.use(express.static(__dirname));
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
+app.get("/api/test", (req, res) => {
+  res.json({
+    success: true,
+    message: "Server is working"
+  });
+});
 
 // Demo login endpoint — dummy data only
 app.post("/api/login", (req, res) => {
