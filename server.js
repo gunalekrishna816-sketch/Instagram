@@ -1,33 +1,39 @@
-const express = require("express");
-const path = require("path");
+const loginForm = document.getElementById("loginForm");
 
-const app = express();
+loginForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-app.use(express.json());
-app.use(express.static(__dirname));
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
-});
-app.get("/api/test", (req, res) => {
-  res.json({
-    success: true,
-    message: "Server is working"
-  });
-});
+    if (!username || !password) {
+        alert("Please enter username and password");
+        return;
+    }
 
-// Demo login endpoint — dummy data only
-app.post("/api/login", (req, res) => {
-  const { username } = req.body;
+    try {
+        // Same Render server ko request jayegi
+        const response = await fetch("/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
+        });
 
-  res.json({
-    success: true,
-    message: `Demo request received for ${username}`
-  });
-});
+        const data = await response.json();
 
-const PORT = process.env.PORT || 3000;
+        if (response.ok && data.success) {
+            alert("Demo Login Successful!");
+        } else {
+            alert(data.message || "Demo Login Failed");
+        }
 
-app.listen(PORT, () => {
-  console.log(`Demo server running on port ${PORT}`);
+    } catch (error) {
+        console.error("Login error:", error);
+        alert("Could not connect to the demo server");
+    }
 });
